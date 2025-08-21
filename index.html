@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Илья VS Катя</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #f2f2f2;
+    }
+    .container {
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+      margin-bottom: 20px;
+    }
+    .cell {
+      background: white;
+      border: 2px solid #444;
+      font-size: 2.5em;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cell:hover {
+      background: #f0f0f0;
+    }
+    .status {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 8px 16px;
+      font-size: 1em;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Илюха против Катя</h1>
+    <div class="status" id="status">Ход: X</div>
+    <div class="board" id="board"></div>
+    <button onclick="resetGame()">Начать заново</button>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    let board = Array(9).fill(null);
+    let xIsNext = true;
+    let gameOver = false;
+
+    const WIN_LINES = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      board.forEach((cell, i) => {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.textContent = cell || '';
+        div.onclick = () => handleClick(i);
+        boardEl.appendChild(div);
+      });
+    }
+
+    function handleClick(i) {
+      if (board[i] || gameOver) return;
+      board[i] = xIsNext ? 'X' : 'O';
+      xIsNext = !xIsNext;
+      checkWinner();
+      renderBoard();
+      updateStatus();
+    }
+
+    function checkWinner() {
+      for (let [a,b,c] of WIN_LINES) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          statusEl.textContent = `Победитель: ${board[a]}`;
+          gameOver = true;
+          return;
+        }
+      }
+      if (board.every(cell => cell)) {
+        statusEl.textContent = 'Ничья!';
+        gameOver = true;
+      }
+    }
+
+    function updateStatus() {
+      if (!gameOver) {
+        statusEl.textContent = `Ход: ${xIsNext ? 'X' : 'O'}`;
+      }
+    }
+
+    function resetGame() {
+      board = Array(9).fill(null);
+      xIsNext = true;
+      gameOver = false;
+      renderBoard();
+      updateStatus();
+    }
+
+    // Инициализация
+    renderBoard();
+    updateStatus();
+  </script>
+</body>
+</html>
